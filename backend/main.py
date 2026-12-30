@@ -36,8 +36,22 @@ from fastapi.middleware.cors import CORSMiddleware
 app.add_middleware(CORSMiddleware, allow_origins=[s.strip() for s in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if s.strip()],
                    allow_methods=["*"], allow_headers=["*"])
 
-paths = [Path(__file__).parent.parent / "train.csv", Path("/etc/secrets/train.csv")]
-df = pd.read_csv(next(p for p in paths if p.exists()))
+import base64
+import gzip
+from io import BytesIO
+
+local_csv = Path(__file__).parent.parent / "train.csv"
+secret_encoded = Path("/etc/secrets/train.csv.gz.b64")
+secret_csv = Path("/etc/secrets/train.csv")
+if local_csv.exists():
+    df = pd.read_csv(local_csv)
+elif secret_encoded.exists():
+    compressed = base64.b64decode(secret_encoded.read_bytes(), validate=True)
+    df = pd.read_csv(BytesIO(gzip.decompress(compressed)))
+elif secret_csv.exists():
+    df = pd.read_csv(secret_csv)
+else:
+    raise FileNotFoundError("CampusCycle training dataset is missing")
 
 def filtered(season=None, workingday=None, weather=None, start=None, end=None):
     d = df
