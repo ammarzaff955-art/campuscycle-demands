@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f4f6f8; color: #1d2733; }
+nav button, .row > * { margin: 0 8px 8px 0; padding: 7px 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: end; }
+.card { background: white; padding: 14px; border-radius: 8px; margin: 0 10px 10px 0; }
+table { border-collapse: collapse; width: 100%; background: white; }
+td, th { border: 1px solid #ddd; padding: 5px; text-align: left; }
