@@ -1,4 +1,5 @@
 from pathlib import Path
+from campus_analytics import answer_analytics
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -10,6 +11,11 @@ BASE = Path(__file__).parent
 load_dotenv(BASE / ".env")
 router = APIRouter()
 store = None
+dataset = None
+
+def set_dataset(data):
+    global dataset
+    dataset = data
 
 class Question(BaseModel):
     question: str
@@ -28,6 +34,10 @@ def get_store():
 
 @router.post("/ask")
 def ask(q: Question):
+    if dataset is not None:
+        result = answer_analytics(q.question, dataset)
+        if result is not None:
+            return result
     try:
         found = get_store().similarity_search(q.question, k=3)
         context = "\n\n".join(f"[{d.metadata['source']}] {d.page_content}" for d in found)

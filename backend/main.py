@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Literal
 import joblib
 import pandas as pd
+from campus_analytics import chart_summaries
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
@@ -82,6 +83,7 @@ def summary(season: int | None = None, workingday: int | None = None,
             "first_date": d["datetime"].min()[:10],
             "last_date": d["datetime"].max()[:10],
         },
+        **chart_summaries(d),
         "hourly": hourly.reset_index().to_dict("records"),
         "monthly": monthly.reset_index().to_dict("records"),
     }
@@ -94,5 +96,6 @@ def records(page: int = 1, sort_by: Literal["datetime", "count", "temp", "humidi
     start = (max(page, 1) - 1) * 20
     return {"total": len(d), "rows": d.iloc[start:start + 20].to_dict("records")}
 
-from rag import router
+from rag import router, set_dataset
+set_dataset(df)
 app.include_router(router)

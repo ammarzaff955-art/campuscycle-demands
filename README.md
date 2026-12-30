@@ -35,7 +35,9 @@ python -m venv .venv
 
 For the assistant, create `backend/.env` with your own `GEMINI_API_KEY`. Keep this file private and never commit it.
 
-Start the API in one terminal.
+On Windows, double-click [Start-API.cmd](Start-API.cmd) in the project folder. Keep its window open while you use the local API. When startup finishes, open [POST /ask](http://127.0.0.1:8000/docs#/default/ask_ask_post). If the API is already running, use the same link.
+
+You can also start the API from a terminal with automatic reload.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn main:app --app-dir backend --reload --port 8000
@@ -46,11 +48,12 @@ Start the frontend in a second terminal from the repository root.
 ```powershell
 Set-Location frontend
 npm.cmd ci
-$env:VITE_API_URL = "http://127.0.0.1:8000"
 npm.cmd run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173). Interactive API documentation is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+The development server forwards `/api` to `http://127.0.0.1:8000`. To use a different backend in development, set `CAMPUSCYCLE_API_TARGET` before starting Vite. Production builds use `VITE_API_URL`.
 
 ## API endpoints
 
@@ -84,3 +87,56 @@ frontend/
   src/             React components and styles
 Dockerfile         Backend container definition
 ```
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React dashboard] --> API[FastAPI]
+  API --> DATA[Historical training data]
+  API --> MODEL[Linear regression pipeline]
+  API --> RAG[Document retrieval]
+  RAG --> FAISS[FAISS index]
+  RAG --> GEMINI[Gemini]
+```
+
+The dashboard calls the API for filtered summaries and predictions. Supported
+aggregate questions use pandas calculations. Other questions retrieve passages
+from the project documents through FAISS and Gemini.
+
+## Screenshots
+
+![Overview and hourly demand](docs/screenshots/overview.png)
+
+![Weather comparison and weekday heatmap](docs/screenshots/heatmap.png)
+
+## Analysis and evaluation
+
+The EDA notebook is `eds.ipynb`. It documents cleaning decisions, nine
+visualizations, a chronological 80/20 split, and a mean baseline. The reported
+linear regression results are MAE 98.5, RMSE 131.3 and R² 0.64. The baseline
+results are MAE 176.6, RMSE 233.9 and R² -0.16. The model can underfit sharp
+commuting peaks because the linear features do not fully capture interactions.
+
+The [Kaggle dataset](https://www.kaggle.com/competitions/bike-sharing-demand/data)
+is subject to the [competition rules](https://www.kaggle.com/competitions/bike-sharing-demand/rules).
+Raw CSV files and credentials are excluded from Git.
+
+## Tests
+
+From the repository root, run the analytics unit tests.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Build the frontend from its folder with `npm.cmd run build`. For a manual
+smoke test, change the overview filters, search and page through records, run
+a prediction, and ask the assistant which hours have the highest demand.
+The assistant may need additional time when the hosted service wakes up.
+
+## Submission materials
+
+- [Project report](docs/Project_Report.pdf)
+- [Presentation](docs/Presentation.pptx)
+- [LinkedIn announcement draft](docs/linkedin-post.md)

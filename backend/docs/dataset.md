@@ -4,3 +4,5 @@ Columns: datetime, season (1 spring, 2 summer, 3 fall, 4 winter), holiday, worki
 weather (1 clear, 2 mist or cloudy, 3 light rain or snow, 4 heavy rain or snow),
 temp (Celsius), atemp (feels like), humidity, windspeed, casual, registered, count.
 count is the total rentals and equals casual plus registered.
+Source: https://www.kaggle.com/competitions/bike-sharing-demand/data
+The dataset is subject to the competition rules: https://www.kaggle.com/competitions/bike-sharing-demand/rules

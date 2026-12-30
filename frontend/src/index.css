@@ -4,3 +4,7 @@ nav button, .row > * { margin: 0 8px 8px 0; padding: 7px 10px; }
 .card { background: white; padding: 14px; border-radius: 8px; margin: 0 10px 10px 0; }
 table { border-collapse: collapse; width: 100%; background: white; }
 td, th { border: 1px solid #ddd; padding: 5px; text-align: left; }
+.heatmap-scroll { overflow-x: auto; }
+.heatmap { display: grid; grid-template-columns: 44px repeat(24, minmax(25px, 1fr)); gap: 3px; min-width: 715px; align-items: center; font-size: 11px; }
+.heatmap-row { display: contents; }
+.heat-cell { height: 23px; border-radius: 3px; }

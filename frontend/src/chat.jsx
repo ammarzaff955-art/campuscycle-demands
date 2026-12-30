@@ -1,3 +1,4 @@
+import { API } from "./api";
 import { useState } from "react";
 
 export default function Chat() {
@@ -14,7 +15,7 @@ export default function Chat() {
     setSources([]);
 
     try {
-      const res = await fetch((import.meta.env.VITE_API_URL || "http://127.0.0.1:8000") + "/ask", {
+      const res = await fetch(API + "/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
