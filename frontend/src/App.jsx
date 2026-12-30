@@ -10,7 +10,7 @@ function useApi(path) {
     fetch(API + path)
       .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then((data) => active && setResult({ data }))
-      .catch(() => active && setResult({ error: "API se data nahi mila. FastAPI server check karein." }));
+      .catch(() => active && setResult({ error: "Could not load data. Please check the API server." }));
     return () => { active = false; };
   }, [path]);
   return result;
@@ -45,7 +45,7 @@ function Overview() {
         <label>To<br /><input type="date" value={f.end} onChange={(e) => set("end")(e.target.value)} /></label>
       </div>
       {error && <p>{error}</p>}
-      {data && !data.kpis && <p>Is filter ke liye data nahi.</p>}
+      {data && !data.kpis && <p>No data matches these filters.</p>}
       {data?.kpis && (
         <>
           <div className="row">
@@ -119,7 +119,7 @@ function Predict() {
       if (!r.ok) throw new Error();
       setResult((await r.json()).predicted_rentals + " cycles (model estimate)");
     } catch {
-      setResult("Prediction nahi hui. Values aur server check karein.");
+      setResult("Prediction failed. Please check the values and server.");
     }
   }
   return (
@@ -133,7 +133,7 @@ function Predict() {
       </div>
       <button onClick={submit}>Predict</button>
       <h2>{result}</h2>
-      <p>Linear Regression: MAE 98.5, RMSE 131.3, R² 0.64. Yeh andaza hai, live forecast nahi.</p>
+      <p>Linear Regression: MAE 98.5, RMSE 131.3, R² 0.64. This is a model estimate, not a live forecast.</p>
     </div>
   );
 }

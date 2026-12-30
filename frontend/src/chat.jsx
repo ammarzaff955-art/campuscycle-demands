@@ -26,7 +26,7 @@ export default function Chat() {
       setAnswer(data.answer);
       setSources(data.sources || []);
     } catch {
-      setAnswer("Error aa gaya. Backend server check karein.");
+      setAnswer("An error occurred. Please check the backend server.");
     } finally {
       setLoading(false);
     }
