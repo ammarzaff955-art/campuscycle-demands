@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Literal
 import joblib
@@ -32,7 +33,7 @@ def predict(ride: RideInput):
     from typing import Literal
 from fastapi.middleware.cors import CORSMiddleware
 
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
+app.add_middleware(CORSMiddleware, allow_origins=[s.strip() for s in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if s.strip()],
                    allow_methods=["*"], allow_headers=["*"])
 
 paths = [Path(__file__).parent.parent / "train.csv", Path("/etc/secrets/train.csv")]
