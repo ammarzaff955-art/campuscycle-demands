@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 import joblib
 import pandas as pd
 from fastapi import FastAPI
@@ -28,3 +29,52 @@ def predict(ride: RideInput):
     row["season"] = (ride.month - 1) // 3 + 1
     value = model.predict(pd.DataFrame([row]))[0]
     return {"predicted_rentals": max(0, round(float(value)))}
+    from typing import Literal
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
+                   allow_methods=["*"], allow_headers=["*"])
+
+paths = [Path(__file__).parent.parent / "train.csv", Path("/etc/secrets/train.csv")]
+df = pd.read_csv(next(p for p in paths if p.exists()))
+
+def filtered(season=None, workingday=None, weather=None, start=None, end=None):
+    d = df
+    for column, value in [("season", season), ("workingday", workingday), ("weather", weather)]:
+        if value is not None:
+            d = d[d[column] == value]
+    if start:
+        d = d[d["datetime"].str[:10] >= start]
+    if end:
+        d = d[d["datetime"].str[:10] <= end]
+    return d
+
+@app.get("/summary")
+def summary(season: int | None = None, workingday: int | None = None,
+            weather: int | None = None, start: str | None = None, end: str | None = None):
+    d = filtered(season, workingday, weather, start, end)
+    if d.empty:
+        return {"kpis": None, "hourly": [], "monthly": []}
+    hour = d["datetime"].str[11:13].astype(int).rename("hour")
+    month = d["datetime"].str[:7].rename("month")
+    hourly = d.groupby(hour)["count"].mean().round(1)
+    monthly = d.groupby(month)["count"].sum()
+    return {
+        "kpis": {
+            "total_rentals": int(d["count"].sum()),
+            "average_per_hour": round(float(d["count"].mean()), 1),
+            "peak_hour": int(hourly.idxmax()),
+            "first_date": d["datetime"].min()[:10],
+            "last_date": d["datetime"].max()[:10],
+        },
+        "hourly": hourly.reset_index().to_dict("records"),
+        "monthly": monthly.reset_index().to_dict("records"),
+    }
+
+@app.get("/records")
+def records(page: int = 1, sort_by: Literal["datetime", "count", "temp", "humidity"] = "datetime",
+            descending: bool = False, search: str = ""):
+    d = df[df["datetime"].str.contains(search, regex=False)]
+    d = d.sort_values(sort_by, ascending=not descending)
+    start = (max(page, 1) - 1) * 20
+    return {"total": len(d), "rows": d.iloc[start:start + 20].to_dict("records")}
