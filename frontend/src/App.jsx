@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-
+import Chat from "./chat";
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 function useApi(path) {
@@ -138,7 +138,7 @@ function Predict() {
   );
 }
 
-const pages = { Overview, "Explore Data": Records, Predictions: Predict };
+const pages = { Overview, "Explore Data": Records, Predictions: Predict, Assistant: Chat };
 
 export default function App() {
   const [page, setPage] = useState("Overview");

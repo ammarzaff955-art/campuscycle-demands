@@ -78,3 +78,6 @@ def records(page: int = 1, sort_by: Literal["datetime", "count", "temp", "humidi
     d = d.sort_values(sort_by, ascending=not descending)
     start = (max(page, 1) - 1) * 20
     return {"total": len(d), "rows": d.iloc[start:start + 20].to_dict("records")}
+
+from rag import router
+app.include_router(router)
